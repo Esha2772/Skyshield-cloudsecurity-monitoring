@@ -1,5 +1,5 @@
 
-package com.example.backend;
+package com.project.backend;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

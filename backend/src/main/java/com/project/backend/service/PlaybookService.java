@@ -1,4 +1,4 @@
-package com.example.backend.service;
+package com.project.backend.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -6,11 +6,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.backend.entity.Playbook;
-import com.example.backend.entity.PlaybookExecution;
-import com.example.backend.entity.PlaybookStep;
-import com.example.backend.repository.PlaybookExecutionRepository;
-import com.example.backend.repository.PlaybookRepository;
+import com.project.backend.entity.Playbook;
+import com.project.backend.entity.PlaybookExecution;
+import com.project.backend.entity.PlaybookStep;
+import com.project.backend.repository.PlaybookExecutionRepository;
+import com.project.backend.repository.PlaybookRepository;
 
 @Service
 public class PlaybookService {

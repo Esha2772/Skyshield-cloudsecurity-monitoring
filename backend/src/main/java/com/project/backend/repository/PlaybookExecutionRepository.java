@@ -1,6 +1,6 @@
-package com.example.backend.repository;
+package com.project.backend.repository;
 
-import com.example.backend.entity.PlaybookExecution;
+import com.project.backend.entity.PlaybookExecution;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 

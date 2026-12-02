@@ -1,5 +1,5 @@
 
-package com.example.backend.entity;
+package com.project.backend.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

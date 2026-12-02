@@ -1,8 +1,8 @@
-package com.example.backend.controller;
+package com.project.backend.controller;
 
-import com.example.backend.entity.Playbook;
-import com.example.backend.entity.PlaybookExecution;
-import com.example.backend.service.PlaybookService;
+import com.project.backend.entity.Playbook;
+import com.project.backend.entity.PlaybookExecution;
+import com.project.backend.service.PlaybookService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
