@@ -1,5 +1,6 @@
 package com.project.backend.services;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -9,24 +10,28 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    @Value("${spring.mail.username}")
+    private String senderEmail;
+
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
 
+    // toEmail changes dynamically depending on who is logging in
     public void sendOtpEmail(String toEmail, String otpCode) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("your-email@gmail.com");
-            message.setTo(toEmail);
+            message.setFrom(senderEmail);
+            message.setTo(toEmail); // Dynamic recipient email
             message.setSubject("SkyShield - Verification Code");
             message.setText("Your SkyShield Security Console verification code is: " + otpCode + "\n\nThis code will expire in 10 minutes.");
-            
+
             mailSender.send(message);
-            System.out.println(">>> OTP EMAIL SUCCESSFULLY DISPATCHED TO: " + toEmail);
+            System.out.println(">>> OTP Successfully Sent to: " + toEmail);
         } catch (Exception e) {
-            System.err.println("Failed to send OTP email: " + e.getMessage());
-            // Fallback for local testing if SMTP fails
-            System.out.println("[SkyShield OTP Service Fallback] Sent to " + toEmail + " -> CODE: " + otpCode);
+            System.err.println("!!! Email delivery failed: " + e.getMessage());
+            // Fallback print to terminal if email address is invalid or fails
+            System.out.println("[Terminal Fallback OTP] Sent to " + toEmail + " -> CODE: " + otpCode);
         }
     }
 }
