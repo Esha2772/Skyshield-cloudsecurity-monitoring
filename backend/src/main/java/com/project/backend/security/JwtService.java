@@ -1,9 +1,10 @@
 package com.project.backend.security;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -42,7 +43,7 @@ public class JwtService {
             String encodedClaims = BASE64_URL_ENCODER.encodeToString(OBJECT_MAPPER.writeValueAsBytes(claims));
             String unsignedToken = encodedHeader + "." + encodedClaims;
             return unsignedToken + "." + BASE64_URL_ENCODER.encodeToString(sign(unsignedToken));
-        } catch (com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (tools.jackson.core.JacksonException exception) {
             throw new IllegalStateException("Unable to create JWT", exception);
         }
     }
@@ -80,7 +81,7 @@ public class JwtService {
                 throw new IllegalArgumentException("Invalid JWT signature");
             }
             return OBJECT_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[1]));
-        } catch (IOException | IllegalArgumentException exception) {
+        } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException("Invalid JWT", exception);
         }
     }
