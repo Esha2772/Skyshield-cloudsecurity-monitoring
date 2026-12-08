@@ -3,8 +3,9 @@ package com.project.backend.security;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -13,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Base64;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -43,7 +43,7 @@ public class JwtService {
             String encodedClaims = BASE64_URL_ENCODER.encodeToString(OBJECT_MAPPER.writeValueAsBytes(claims));
             String unsignedToken = encodedHeader + "." + encodedClaims;
             return unsignedToken + "." + BASE64_URL_ENCODER.encodeToString(sign(unsignedToken));
-        } catch (tools.jackson.core.JacksonException exception) {
+        } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Unable to create JWT", exception);
         }
     }
@@ -57,31 +57,42 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, String userEmail) {
-        return extractEmail(token).equals(userEmail) && !isTokenExpired(token);
+        String email = extractEmail(token);
+        return email != null && email.equals(userEmail) && !isTokenExpired(token);
     }
 
     private boolean isTokenExpired(String token) {
         JsonNode expiration = getVerifiedClaims(token).get("exp");
         return expiration == null || !expiration.canConvertToLong()
-                || expiration.asLong() * 1000L <= new Date().getTime();
+                || expiration.asLong() <= System.currentTimeMillis() / 1000;
     }
 
     private JsonNode getVerifiedClaims(String token) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Invalid JWT");
+        }
         String[] parts = token.split("\\.", -1);
         if (parts.length != 3) {
             throw new IllegalArgumentException("Invalid JWT");
         }
         try {
             JsonNode header = OBJECT_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[0]));
-            if (!"HS256".equals(header.path("alg").asText())) {
+            if (header == null || !header.isObject()
+                    || !"HS256".equals(header.path("alg").asText())) {
                 throw new IllegalArgumentException("Unsupported JWT algorithm");
             }
             byte[] suppliedSignature = BASE64_URL_DECODER.decode(parts[2]);
             if (!MessageDigest.isEqual(sign(parts[0] + "." + parts[1]), suppliedSignature)) {
                 throw new IllegalArgumentException("Invalid JWT signature");
             }
-            return OBJECT_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[1]));
+            JsonNode claims = OBJECT_MAPPER.readTree(BASE64_URL_DECODER.decode(parts[1]));
+            if (claims == null || !claims.isObject()) {
+                throw new IllegalArgumentException("Invalid JWT claims");
+            }
+            return claims;
         } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException("Invalid JWT", exception);
+        } catch (IOException exception) {
             throw new IllegalArgumentException("Invalid JWT", exception);
         }
     }
